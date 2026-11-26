@@ -8,3 +8,6 @@ models
 *.md
 LICENSE
 docs
+# Host-local runtime state (e.g. Tailscale sidecar), never part of the image
+tailscale
+backup
