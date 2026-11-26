@@ -3,7 +3,7 @@
  */
 
 import pg from 'pg';
-import { readFileSync } from 'fs';
+import { readFileSync, readdirSync } from 'fs';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
 
@@ -25,12 +25,13 @@ export function getPool() {
 export async function runMigrations() {
   const client = await getPool().connect();
   try {
-    const sql = readFileSync(
-      join(__dirname, '..', 'migrations', '001_init.sql'),
-      'utf-8'
-    );
-    await client.query(sql);
-    console.log('Database migrations applied');
+    // All migrations are idempotent and run in file name order on every start
+    const dir = join(__dirname, '..', 'migrations');
+    const files = readdirSync(dir).filter((f) => f.endsWith('.sql')).sort();
+    for (const file of files) {
+      await client.query(readFileSync(join(dir, file), 'utf-8'));
+    }
+    console.log(`Database migrations applied (${files.join(', ')})`);
   } finally {
     client.release();
   }

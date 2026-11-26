@@ -10,6 +10,8 @@
 
 import { OAuthServer } from 'mcp-oauth-server';
 import { mcpAuthRouter, authenticateHandler, requireBearerAuth } from 'mcp-oauth-server';
+import { getPool } from './database.js';
+import { PgOAuthServerModel } from './oauth-store.js';
 
 const MCP_API_KEY = process.env.MCP_API_KEY;
 const MCP_AUTH_PIN = process.env.MCP_AUTH_PIN;
@@ -77,6 +79,8 @@ export function initAuth(app) {
       accessTokenLifetime: 86400, // 24 hours
       refreshTokenLifetime: 2592000, // 30 days
       strictResource: false, // claude.ai doesn't always send resource indicator
+      // Persist clients and tokens in PostgreSQL: a restart must not log out claude.ai
+      model: new PgOAuthServerModel(getPool()),
     });
 
     // Build the authenticate handler once
