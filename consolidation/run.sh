@@ -36,7 +36,7 @@ cd /opt/projects/mcp-recall
 # --- LLM-Phase: nur DB-Pflege + docs lesen, Report als Text ----------------
 claude -p "$(cat "$PROMPT_FILE")" \
   --add-dir /export/data/docs \
-  --allowedTools "mcp__mcp-recall-local__memory_list,mcp__mcp-recall-local__memory_search,mcp__mcp-recall-local__memory_update,mcp__mcp-recall-local__memory_delete,mcp__mcp-recall-local__memory_stats,mcp__mcp-recall-local__memory_store,Read,Grep,Glob" \
+  --allowedTools "mcp__mcp-recall__memory_list,mcp__mcp-recall__memory_search,mcp__mcp-recall__memory_update,mcp__mcp-recall__memory_delete,mcp__mcp-recall__memory_stats,mcp__mcp-recall__memory_store,Read,Grep,Glob" \
   --max-turns 100 \
   > "$RUN_LOG" 2>&1
 rc=$?
