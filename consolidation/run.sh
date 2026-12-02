@@ -17,7 +17,7 @@
 #   docs/privat/infrastruktur/claude-code-auth.md.
 LOG_FILE="/opt/projects/logs/mcp-recall-consolidation.log"
 PROMPT_FILE="/opt/projects/mcp-recall/consolidation/prompt.md"
-REPORT_DIR="/export/data/docs/privat/projekte/mcp-recall-konsolidierung"
+REPORT_DIR="/export/data/docs/privat/projekte/ki/mcp-recall-konsolidierung/berichte/$(date +%Y-%m)"
 DATE="$(date +%F)"
 REPORT_FILE="${REPORT_DIR}/${DATE}.md"
 ALERT_TO="jens@selbachs.net"

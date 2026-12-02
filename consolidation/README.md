@@ -14,7 +14,7 @@ Zwei getrennte Phasen, bewusst mit unterschiedlichen Rechten:
   Text aus.
 - **Persistenz-Phase** (`run.sh` selbst, normales bash/python auf nas1,
   außerhalb der Claude-Code-Sandbox): extrahiert den Report, schreibt ihn nach
-  `docs/privat/projekte/mcp-recall-konsolidierung/YYYY-MM-DD.md`, committet +
+  `docs/privat/projekte/ki/mcp-recall-konsolidierung/berichte/YYYY-MM/YYYY-MM-DD.md`, committet +
   pusht ihn und verschickt ihn per `shared.email.sender`.
 
 Grund: Claude Code sandboxt seit ~v2.1 den Tool-Zugriff aufs Arbeitsverzeichnis
@@ -30,7 +30,7 @@ und der Job muss sie nicht mehr umgehen.
   --allowedTools … --max-turns 100`, und übernimmt danach selbst Report-Datei,
   git commit/push und Mailversand (siehe Architektur oben).
 - **`prompt.md`** — die Konsolidierungs-Anweisung. Lebt im **docs-Repo**
-  (`privat/projekte/mcp-recall-konsolidierung/prompt.md`) und ist auf nas1 nach
+  (`privat/projekte/ki/mcp-recall-konsolidierung/prompt.md`) und ist auf nas1 nach
   `/opt/projects/mcp-recall/consolidation/prompt.md` symlinkt.
 - **`token.env.example`** — Vorlage für die Auth-Datei (s. u.).
 
