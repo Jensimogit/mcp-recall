@@ -8,6 +8,7 @@
  * If neither is set, all requests are allowed (local dev mode).
  */
 
+import express from 'express';
 import { OAuthServer } from 'mcp-oauth-server';
 import { mcpAuthRouter, authenticateHandler, requireBearerAuth } from 'mcp-oauth-server';
 import { getPool } from './database.js';
@@ -124,7 +125,8 @@ export function initAuth(app) {
 
     // PIN verification + OAuth consent confirmation
     // Uses app.use (not app.post) because authenticateHandler is a sub-router
-    app.use('/confirm', async (req, res, next) => {
+    const parsePin = express.urlencoded({ extended: false, limit: '4kb', inflate: false });
+    app.use('/confirm', parsePin, async (req, res, next) => {
       if (req.method !== 'POST') return next();
 
       const ip = req.ip;

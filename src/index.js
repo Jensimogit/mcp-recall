@@ -20,6 +20,10 @@ import { initAuth, authMiddleware } from './auth.js';
 const PORT = parseInt(process.env.PORT || '3000');
 const HOST = process.env.HOST || '0.0.0.0';
 
+// Limits against memory exhaustion (CVE-2026-111768): the SDK leaves the first one off by default
+const MAX_TOOL_INPUT_ELEMENTS = 1000;
+const MAX_BODY_BYTES = 1024 * 1024;
+
 // Track active SSE sessions
 const sessions = new Map();
 // Track Streamable HTTP sessions
@@ -29,7 +33,7 @@ function createMcpServer() {
   const server = new McpServer({
     name: 'mcp-recall',
     version: '0.2.0',
-  });
+  }, { maxToolInputElements: MAX_TOOL_INPUT_ELEMENTS });
 
   // --- Tool: memory_store ---
   server.tool(
@@ -38,7 +42,7 @@ function createMcpServer() {
     {
       content: z.string().describe('The information to remember'),
       tags: z.array(z.string()).optional().describe('Tags for categorization (e.g. ["project", "infrastructure"])'),
-      metadata: z.record(z.any()).optional().describe('Optional structured metadata as key-value pairs'),
+      metadata: z.record(z.string(), z.any()).optional().describe('Optional structured metadata as key-value pairs'),
     },
     async ({ content, tags, metadata }) => {
       const embedding = await generateEmbedding(content);
@@ -85,7 +89,7 @@ function createMcpServer() {
       id: z.string().uuid().describe('Memory UUID to update'),
       content: z.string().optional().describe('New content (triggers re-embedding)'),
       tags: z.array(z.string()).optional().describe('New tags (replaces existing)'),
-      metadata: z.record(z.any()).optional().describe('New metadata (replaces existing)'),
+      metadata: z.record(z.string(), z.any()).optional().describe('New metadata (replaces existing)'),
     },
     async ({ id, content, tags, metadata }) => {
       const existing = await getMemory(id);
@@ -174,8 +178,9 @@ const app = express();
 // Trust first proxy for rate limiting (set to 0 to disable)
 app.set('trust proxy', parseInt(process.env.TRUST_PROXY || '0'));
 
-app.use(express.json());
-app.use(express.urlencoded({ extended: false }));
+// No global body parser: MCP bodies are read by the SDK transports, i.e. only after the
+// auth middleware, so an unauthenticated client cannot make the server unpack or parse
+// anything (CVE-2026-111181). The OAuth routes bring their own parsers.
 
 // Auth (OAuth 2.1 routes + consent page, if MCP_AUTH_PIN is set)
 initAuth(app);
@@ -205,13 +210,14 @@ app.post('/mcp', auth, async (req, res) => {
 
   if (sessionId && httpSessions.has(sessionId)) {
     const session = httpSessions.get(sessionId);
-    await session.transport.handleRequest(req, res, req.body);
+    await session.transport.handleRequest(req, res);
     return;
   }
 
   // New session
   const transport = new StreamableHTTPServerTransport({
     sessionIdGenerator: undefined,
+    maxRequestBodySize: MAX_BODY_BYTES,
   });
   const server = createMcpServer();
 
@@ -222,7 +228,7 @@ app.post('/mcp', auth, async (req, res) => {
     httpSessions.set(newSessionId, { server, transport });
   }
 
-  await transport.handleRequest(req, res, req.body);
+  await transport.handleRequest(req, res);
 });
 
 // Handle GET /mcp for SSE stream (Streamable HTTP spec)
@@ -233,7 +239,7 @@ app.get('/mcp', auth, async (req, res) => {
     return;
   }
   const session = httpSessions.get(sessionId);
-  await session.transport.handleRequest(req, res, req.body);
+  await session.transport.handleRequest(req, res);
 });
 
 // Handle DELETE /mcp for session cleanup
