@@ -1,6 +1,11 @@
 services:
   postgres:
-    image: pgvector/pgvector:pg16
+    # Upstream image plus OS security fixes, rebuilt by nasmgr (docs haertung.md, "Update-Regeln")
+    build:
+      dockerfile_inline: |
+        FROM pgvector/pgvector:pg16
+        RUN apt-get update && apt-get upgrade -y && rm -rf /var/lib/apt/lists/*
+    image: mcp-recall-db:patched
     container_name: mcp-recall-db
     restart: unless-stopped
     environment:
