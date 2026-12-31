@@ -16,6 +16,7 @@ import { runMigrations, createMemory, searchMemories, listMemories,
          getMemory, updateMemory, deleteMemory, getStats, closePool } from './database.js';
 import { initEmbeddings, generateEmbedding } from './embeddings.js';
 import { initAuth, authMiddleware } from './auth.js';
+import { rejectLog } from './reject-log.js';
 
 const PORT = parseInt(process.env.PORT || '3000');
 const HOST = process.env.HOST || '0.0.0.0';
@@ -177,6 +178,9 @@ const app = express();
 
 // Trust first proxy for rate limiting (set to 0 to disable)
 app.set('trust proxy', parseInt(process.env.TRUST_PROXY || '0'));
+
+// Before all routes, so it sees every rejected request
+app.use(rejectLog());
 
 // No global body parser: MCP bodies are read by the SDK transports, i.e. only after the
 // auth middleware, so an unauthenticated client cannot make the server unpack or parse

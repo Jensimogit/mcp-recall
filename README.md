@@ -268,6 +268,8 @@ MCP_BASE_URL=https://your-server.example.com  # public URL
 
 When a web client connects, it's redirected to a PIN entry page. After entering the correct PIN, the client receives an OAuth token (valid 24h, refresh 30 days). Failed PIN attempts are rate-limited with increasing delays.
 
+Rejected requests (401, 403, 429) are written to the container log with time, client address and path, never with the token, at most 20 lines per minute: `docker logs mcp-recall 2>&1 | grep Rejected`
+
 ### Behind a reverse proxy
 
 If you run mcp-recall behind a reverse proxy (nginx, Caddy, Traefik):
